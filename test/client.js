@@ -1,3 +1,4 @@
+import bencode from 'bencode'
 import Client from '../index.js'
 import common from './common.js'
 import http from 'http'
@@ -637,4 +638,43 @@ test('http: client.start(httpAgent)', function (t) {
 
 test('ws: client.start(httpAgent)', function (t) {
   testClientStartHttpAgent(t, 'ws')
+})
+
+test('http: non-compact peer list', t => {
+  t.plan(2)
+
+  const server = http.createServer((req, res) => {
+    res.setHeader('content-type', 'text/plain')
+    res.end(bencode.encode({
+      interval: 60,
+      peers: [{ ip: '1.2.3.4', port: 6881 }],
+      peers6: [{ ip: '2606:4700::1', port: 51946 }]
+    }))
+  })
+
+  server.listen(0, () => {
+    const serverPort = server.address().port
+    const client = new Client({
+      infoHash: fixtures.leaves.parsedTorrent.infoHash,
+      announce: `http://127.0.0.1:${serverPort}/announce`,
+      peerId: peerId1,
+      port,
+      wrtc: {}
+    })
+
+    const peers = []
+    client.on('error', err => { t.error(err) })
+    client.on('warning', err => { t.error(err) })
+    client.on('peer', addr => {
+      peers.push(addr)
+      if (peers.length === 2) {
+        t.deepEqual(peers.sort(), ['1.2.3.4:6881', '[2606:4700::1]:51946'])
+        t.pass('non-compact peer addresses decoded from bencode byte strings')
+        client.destroy()
+        server.close()
+      }
+    })
+
+    client.start()
+  })
 })
