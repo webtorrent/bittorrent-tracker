@@ -686,7 +686,7 @@ class Server extends EventEmitter {
         } else if (params.compact === 0) {
           // IPv6 peers are not separate for non-compact responses
           response.peers = response.peers.map(peer => ({
-            'peer id': hex2bin(peer.peerId),
+            'peer id': Buffer.from(peer.peerId, 'hex'),
             ip: peer.ip,
             port: peer.port
           }))
