@@ -7,7 +7,7 @@ import peerid from 'bittorrent-peerid'
 import series from 'run-series'
 import string2compact from 'string2compact'
 import { WebSocketServer } from 'ws'
-import { hex2bin } from 'uint8-util'
+import { hex2arr, hex2bin } from 'uint8-util'
 
 import common from './lib/common.js'
 import Swarm from './lib/server/swarm.js'
@@ -686,7 +686,7 @@ class Server extends EventEmitter {
         } else if (params.compact === 0) {
           // IPv6 peers are not separate for non-compact responses
           response.peers = response.peers.map(peer => ({
-            'peer id': Buffer.from(peer.peerId, 'hex'),
+            'peer id': hex2arr(peer.peerId),
             ip: peer.ip,
             port: peer.port
           }))
