@@ -1,6 +1,11 @@
-import Client from '../index.js'
+import { once } from 'events'
+import bencode from 'bencode'
+import Client, { Server } from '../index.js'
 import common from './common.js'
+import commonLib from '../lib/common.js'
+import fetch from 'cross-fetch-ponyfill'
 import test from 'tape'
+import { equal, hex2bin } from 'uint8-util'
 import wrtc from 'webrtc-polyfill'
 
 const infoHash = '4cb67059ed6bd08362da625b3ae77f6f4a075705'
@@ -167,6 +172,39 @@ function serverTest (t, serverType, serverFamily) {
 
 test('http ipv4 server', t => {
   serverTest(t, 'http', 'inet')
+})
+
+test('http: non-compact announces preserve binary peer IDs', async t => {
+  const server = new Server({ udp: false, ws: false })
+  const binaryId = new Uint8Array(peerId).fill(0xff, 8)
+
+  async function announce (id, port, compact) {
+    const query = commonLib.querystringStringify({
+      info_hash: hex2bin(infoHash),
+      peer_id: String.fromCharCode(...id),
+      port,
+      compact
+    })
+    const res = await fetch(`http://127.0.0.1:${server.http.address().port}/announce?${query}`)
+    return bencode.decode(new Uint8Array(await res.arrayBuffer())).peers
+  }
+
+  server.listen(0, '127.0.0.1')
+  try {
+    await once(server, 'listening')
+    await announce(binaryId, 6881, 0)
+    const peers = await announce(peerId, 6882, 0)
+    const idAt = port => peers.find(peer => peer.port === port)['peer id']
+    t.equal(idAt(6881).length, 20, 'peer ID is still 20 bytes')
+    t.deepEqual(idAt(6881), binaryId, 'non-UTF-8 bytes are unchanged')
+    t.ok(equal(idAt(6882), peerId), 'ASCII peer ID is unchanged')
+
+    const compact = await announce(peerId, 6882, 1)
+    const endpoint = port => new Uint8Array([127, 0, 0, 1, port >> 8, port & 0xff])
+    t.deepEqual([compact.slice(0, 6), compact.slice(6)].sort(), [endpoint(6881), endpoint(6882)], 'compact peers are unchanged')
+  } finally {
+    await new Promise(resolve => server.close(resolve))
+  }
 })
 
 test('http ipv6 server', t => {

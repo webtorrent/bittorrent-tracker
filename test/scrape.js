@@ -176,15 +176,15 @@ test('server: multiple info_hash scrape (manual http request)', t => {
     t.ok(data.files)
     t.equal(Object.keys(data.files).length, 2)
 
-    t.ok(data.files[binaryInfoHash1])
-    t.equal(typeof data.files[binaryInfoHash1].complete, 'number')
-    t.equal(typeof data.files[binaryInfoHash1].incomplete, 'number')
-    t.equal(typeof data.files[binaryInfoHash1].downloaded, 'number')
+    t.ok(data.files[fixtures.leaves.parsedTorrent.infoHash])
+    t.equal(typeof data.files[fixtures.leaves.parsedTorrent.infoHash].complete, 'number')
+    t.equal(typeof data.files[fixtures.leaves.parsedTorrent.infoHash].incomplete, 'number')
+    t.equal(typeof data.files[fixtures.leaves.parsedTorrent.infoHash].downloaded, 'number')
 
-    t.ok(data.files[binaryInfoHash2])
-    t.equal(typeof data.files[binaryInfoHash2].complete, 'number')
-    t.equal(typeof data.files[binaryInfoHash2].incomplete, 'number')
-    t.equal(typeof data.files[binaryInfoHash2].downloaded, 'number')
+    t.ok(data.files[fixtures.alice.parsedTorrent.infoHash])
+    t.equal(typeof data.files[fixtures.alice.parsedTorrent.infoHash].complete, 'number')
+    t.equal(typeof data.files[fixtures.alice.parsedTorrent.infoHash].incomplete, 'number')
+    t.equal(typeof data.files[fixtures.alice.parsedTorrent.infoHash].downloaded, 'number')
 
     server.close(() => { t.pass('server closed') })
   })
@@ -192,8 +192,6 @@ test('server: multiple info_hash scrape (manual http request)', t => {
 
 test('server: all info_hash scrape (manual http request)', t => {
   t.plan(9)
-
-  const binaryInfoHash = hex2bin(fixtures.leaves.parsedTorrent.infoHash)
 
   common.createServer(t, 'http', (server, announceUrl) => {
     const scrapeUrl = announceUrl.replace('/announce', '/scrape')
@@ -225,10 +223,10 @@ test('server: all info_hash scrape (manual http request)', t => {
       t.ok(data.files)
       t.equal(Object.keys(data.files).length, 1)
 
-      t.ok(data.files[binaryInfoHash])
-      t.equal(typeof data.files[binaryInfoHash].complete, 'number')
-      t.equal(typeof data.files[binaryInfoHash].incomplete, 'number')
-      t.equal(typeof data.files[binaryInfoHash].downloaded, 'number')
+      t.ok(data.files[fixtures.leaves.parsedTorrent.infoHash])
+      t.equal(typeof data.files[fixtures.leaves.parsedTorrent.infoHash].complete, 'number')
+      t.equal(typeof data.files[fixtures.leaves.parsedTorrent.infoHash].incomplete, 'number')
+      t.equal(typeof data.files[fixtures.leaves.parsedTorrent.infoHash].downloaded, 'number')
 
       client.destroy(() => { t.pass('client destroyed') })
       server.close(() => { t.pass('server closed') })
