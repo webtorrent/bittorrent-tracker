@@ -1,3 +1,10 @@
+## [11.2.4](https://github.com/webtorrent/bittorrent-tracker/compare/v11.2.3...v11.2.4) (2026-12-31)
+
+
+### Bug Fixes
+
+* preserve binary peer IDs in non-compact HTTP responses ([#605](https://github.com/webtorrent/bittorrent-tracker/issues/605)) ([0e662a9](https://github.com/webtorrent/bittorrent-tracker/commit/0e662a96386fb736917e4fe9c42793185e95c163))
+
 ## [11.2.3](https://github.com/webtorrent/bittorrent-tracker/compare/v11.2.2...v11.2.3) (2026-05-25)
 
 
