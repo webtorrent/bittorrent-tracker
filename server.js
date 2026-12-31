@@ -7,7 +7,7 @@ import peerid from 'bittorrent-peerid'
 import series from 'run-series'
 import string2compact from 'string2compact'
 import { WebSocketServer } from 'ws'
-import { hex2arr, hex2bin } from 'uint8-util'
+import { bin2hex, hex2arr, hex2bin } from 'uint8-util'
 
 import common from './lib/common.js'
 import Swarm from './lib/server/swarm.js'
@@ -396,6 +396,8 @@ class Server extends EventEmitter {
       if (this.destroyed) return res.end()
 
       delete response.action // only needed for UDP encoding
+      // bencode encodes string keys as UTF-8
+      if (response.files) response.files = new Map(Object.entries(response.files).map(([key, file]) => [hex2arr(bin2hex(key)), file]))
       res.end(bencode.encode(response))
 
       if (params.action === common.ACTIONS.ANNOUNCE) {
